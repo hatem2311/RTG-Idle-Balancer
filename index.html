@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RTG Idle Balancer</title>
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./vendor/chart.umd-4.4.9.js"></script>
+  <script defer src="./engine.js"></script>
+  <script defer src="./format.js"></script>
+  <script defer src="./page.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>RTG Idle Balancer</h1>
+    </header>
+
+    <section class="panel controls" aria-label="Generator settings">
+      <div class="sliders">
+        <div class="slider">
+          <div class="slider-heading"><label for="base-cost">Base cost</label> <output id="base-cost-value" for="base-cost"></output></div>
+          <input id="base-cost" type="range" min="1" max="1000" step="1" value="10">
+        </div>
+        <div class="slider">
+          <div class="slider-heading"><label for="growth-rate">Growth rate</label> <output id="growth-rate-value" for="growth-rate"></output></div>
+          <input id="growth-rate" type="range" min="1.01" max="1.30" step="0.01" value="1.15" aria-describedby="growth-hint">
+          <span id="growth-hint" class="hint">AdCap 1.07 · Cookie Clicker 1.15</span>
+        </div>
+        <div class="slider">
+          <div class="slider-heading"><label for="production-per-level">Production per level</label> <output id="production-per-level-value" for="production-per-level"></output></div>
+          <input id="production-per-level" type="range" min="0.1" max="100" step="0.1" value="1">
+        </div>
+        <div class="slider">
+          <div class="slider-heading"><label for="big-goal">Big goal</label> <output id="big-goal-value" for="big-goal"></output></div>
+          <input id="big-goal" type="range" min="3" max="12" step="0.01" value="6">
+        </div>
+      </div>
+      <div class="settings-actions">
+        <label class="milestones">
+          <input id="milestones" type="checkbox">
+          Milestones <span class="hint">×2 at Levels 25, 50 and 100</span>
+        </label>
+        <div class="buttons">
+          <button id="reset" type="button">Reset</button>
+          <button id="copy" type="button">Copy settings JSON</button>
+        </div>
+      </div>
+      <p id="copy-status" role="status"></p>
+      <textarea id="copy-fallback" aria-label="Settings JSON" rows="9" readonly hidden></textarea>
+    </section>
+
+    <section class="panel result" aria-labelledby="result-label">
+      <p id="result-label">Time to Big goal</p>
+      <h2 id="headline"></h2>
+      <dl>
+        <div><dt>Final Level</dt><dd id="final-level"></dd></div>
+        <div><dt>Total earned</dt><dd id="total-earned"></dd></div>
+      </dl>
+    </section>
+
+    <p id="chart-error" class="panel" role="status" hidden>Charts could not load. The result and Level table are available.</p>
+    <div id="charts" class="charts">
+      <section class="panel chart" aria-labelledby="cost-title">
+        <header>
+          <h2 id="cost-title">Cost vs Production</h2>
+          <label class="scale-toggle"><input id="cost-linear" type="checkbox"> Linear scale</label>
+        </header>
+        <div class="plot"><canvas id="cost-chart" role="img" aria-label="Cost and Production by Level"></canvas></div>
+        <p class="formula">Cost(n) = Base cost × Growth rate<sup>n−1</sup><br>
+          Production(n) = n × Production per level × Milestone multiplier</p>
+        <p class="explanation" lang="ar" dir="rtl">ترتفع التكلفة أُسّيًا مع كل مستوى، بينما يزيد الإنتاج خطيًا ويتضاعف عند المحطات إذا كانت مفعّلة.</p>
+      </section>
+
+      <section class="panel chart" aria-labelledby="wall-title">
+        <header><h2 id="wall-title">Time to next upgrade</h2></header>
+        <div class="plot"><canvas id="wall-chart" role="img" aria-label="Time to next upgrade by Level"></canvas></div>
+        <p class="formula">Time to next upgrade(n) = Cost(n + 1) ÷ Production(n)</p>
+        <p class="explanation" lang="ar" dir="rtl">عندما يرتفع المنحنى يطول انتظار الترقية، وعند محطات مضاعفة الإنتاج يقصر الانتظار.</p>
+      </section>
+
+      <section class="panel chart pace" aria-labelledby="pace-title">
+        <header>
+          <h2 id="pace-title">Total earned over time</h2>
+          <label class="scale-toggle"><input id="pace-linear" type="checkbox"> Linear scale</label>
+        </header>
+        <div class="plot"><canvas id="pace-chart" role="img" aria-label="Total earned by elapsed time"></canvas></div>
+        <p class="formula">Total earned(t) = Total earned at last purchase + Production × Time since last purchase</p>
+        <p class="explanation" lang="ar" dir="rtl">على المقياس اللوغاريتمي، الخط المستقيم يعني نفس عدد الأصفار كل ساعة، وإذا بدأ يتسطّح فقد وصلت إلى جدار التقدّم.</p>
+      </section>
+    </div>
+
+    <details id="level-details" class="panel">
+      <summary>Level table</summary>
+      <label class="table-format"><input id="table-exact" type="checkbox"> Show full values</label>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Level table">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Level</th>
+              <th scope="col">Cost</th>
+              <th scope="col">Production</th>
+              <th scope="col">Total earned</th>
+              <th scope="col">Time to next upgrade</th>
+              <th scope="col">Payback</th>
+            </tr>
+          </thead>
+          <tbody id="level-rows"></tbody>
+        </table>
+      </div>
+    </details>
+  </main>
+</body>
+</html>
