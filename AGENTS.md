@@ -29,6 +29,7 @@ Whoever works on this project (Claude, Sol, any thread) keeps Notion updated as 
 - Project page: https://app.notion.com/p/42663fa84be381deb64ed112931b477d (Idle Balancer). Put the live tool link there when v1 ships.
 - Versions DB on that page: `collection://42663fa8-4be3-81c0-bd60-000b4da1bafc` (Status: To Do / Doing / Done). Only one version is `Doing` at a time. When a version's spec issue exists, put its link in `GitHub`. When it ships, set it to `Done` and the next one to `Doing`.
 - Plan DB: `collection://42163fa8-4be3-8190-a3fc-000b96d4bf2b` (page https://app.notion.com/p/42163fa84be381029e9ec7fc3e2f3c84).
-- Current Plan row: "Learn: idle game balancing basics" https://app.notion.com/p/42163fa84be3813d9585f0cd21445ef2. Next: "Game 1: balance sheet + AI player simulator" https://app.notion.com/p/42163fa84be381828a48cbc794038d66.
-- At task start: set the Plan row to `In progress` with the real Start date. At task end: `Done` with the real Due date, and tick its checklist.
+- Learning row (Done): "Learn: idle game balancing basics" https://app.notion.com/p/42163fa84be3813d9585f0cd21445ef2. Next: "Game 1: balance sheet + AI player simulator" https://app.notion.com/p/42163fa84be381828a48cbc794038d66.
+- At task start: set the Plan row to `In progress`. At task end: `Done`, and tick its checklist. No dates in the Plan DB (removed 2026-11-28); the `Order` column sets the sequence.
+- Status 2026-11-28: v1 shipped (PR #3) and the tool is PAUSED at v1 until Game 1 needs more. Don't start v2/v3 unless Hatem asks.
 - Don't create a parallel tracker. GitHub keeps tickets; Notion keeps status.
